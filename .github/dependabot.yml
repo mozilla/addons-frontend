@@ -33,6 +33,13 @@ updates:
     ignore:
       - dependency-name: "ua-parser-js"
         versions: ["2.x"]
+    allow:
+      - dependency-type: "development"
+        update-types:
+          # Let's ignore "semver-patch" releases for dev dependencies to reduce
+          # the amount of PRs we get every day.
+          - "version-update:semver-minor"
+          - "version-update:semver-major"
   - package-ecosystem: "github-actions"
     directories:
       - "/"
