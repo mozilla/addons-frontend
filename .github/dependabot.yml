@@ -33,7 +33,9 @@ updates:
     ignore:
       - dependency-name: "ua-parser-js"
         versions: ["2.x"]
+    # `allow` is an allowlist: anything not matched here is never updated.
     allow:
+      - dependency-type: "production"
       - dependency-type: "development"
         update-types:
           # Let's ignore "semver-patch" releases for dev dependencies to reduce
