@@ -233,19 +233,12 @@
     grid-column: 3 / -1;
     grid-row: 2 / 2;
     margin-top: 6px;
-    max-width: 250px;
+    max-width: 284px;
   }
 
   @include respond-to(extraLarge) {
     align-self: center;
     margin: 0;
-    max-width: 284px;
     width: 100%;
-  }
-
-  &.Header-search-form--desktop {
-    @include respond-to(medium) {
-      max-width: 284px;
-    }
   }
 }
