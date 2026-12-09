@@ -7,12 +7,18 @@ const esmModulesToTransform = [
   '@exodus/bytes',
   'tough-cookie',
   'parse5',
+  'parse5-parser-stream',
   'entities',
   'css-tree',
   '@asamuzakjp/css-color',
   '@asamuzakjp/dom-selector',
   '@bramus/specificity',
   '@csstools/[^/]+',
+  'bcp-47',
+  'bcp-47-match',
+  'is-alphabetical',
+  'is-alphanumerical',
+  'is-decimal',
 ];
 
 module.exports = {
