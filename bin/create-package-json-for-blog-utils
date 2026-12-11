@@ -17,6 +17,10 @@ const packageJsonForBlogUtils = `{
   "dependencies": {
     "jsdom": "${mainPackageJson.dependencies.jsdom}"
   },
+  "repository": {
+    "type": "git",
+    "url": "${mainPackageJson.repository.url}"
+  },
   "license": "${mainPackageJson.license}",
   "author": "${mainPackageJson.author}",
   "homepage": "${mainPackageJson.homepage}",
