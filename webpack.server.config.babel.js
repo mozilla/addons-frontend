@@ -59,7 +59,7 @@ export default {
         options: {
           // Overrides the browser targets from .browserslistrc. Keep in sync
           // with `engines.node` in package.json.
-          targets: { node: '22' },
+          targets: { node: '24' },
         },
       },
       {

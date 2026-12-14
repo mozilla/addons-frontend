@@ -3,7 +3,7 @@
   "main": "index.js",
   "private": true,
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
   "scripts": {
     "build": "npm run clean && better-npm-run build",

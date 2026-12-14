@@ -18,7 +18,7 @@ const util = require('node:util');
 const { exec } = require('shelljs');
 const semver = require('semver');
 
-const MIN_NODE_VERSION = 22;
+const MIN_NODE_VERSION = 24;
 const MIN_NPM_VERSION = 10;
 
 const NODE_VERSION = process.versions.node;
