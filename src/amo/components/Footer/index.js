@@ -361,7 +361,7 @@ export class FooterBase extends React.Component<InternalProps> {
                 className="Footer-legal-link"
                 href="https://www.mozilla.org/about/legal/amo-policies/"
               >
-                {i18n.gettext('Legal')}
+                {i18n.gettext('Legal')} HMR-TEST
               </a>
             </li>
           </ul>

@@ -56,6 +56,11 @@ export default {
         test: /\.jsx?$/,
         exclude: /node_modules/,
         loader: 'babel-loader',
+        options: {
+          // Overrides the browser targets from .browserslistrc. Keep in sync
+          // with `engines.node` in package.json.
+          targets: { node: '22' },
+        },
       },
       {
         // Styles only matter to the client; this makes their imports no-ops.
