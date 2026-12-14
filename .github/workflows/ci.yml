@@ -4,10 +4,6 @@ on:
   push:
     branches:
       - master
-    # Keep the git-tag-push release behaviour we had on CircleCI for blog-utils
-    #   - blog-utils-* tags publish the blog-utils npm package
-    tags:
-      - 'blog-utils-*'
   pull_request:
   workflow_dispatch:
   release:
@@ -169,8 +165,8 @@ jobs:
     needs: context
     # Build the production image to verify every PR. On a release (master push or
     # release publish) also load + smoke-test it, so it gates the push jobs.
-    # blog-utils-* tags never build an image.
-    if: ${{ !startsWith(github.ref, 'refs/tags/blog-utils-') }}
+    # blog-utils releases (blog-utils-* tags) never build an image.
+    if: ${{ !(github.event_name == 'release' && startsWith(github.event.release.tag_name, 'blog-utils-')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -350,8 +346,9 @@ jobs:
 
   blog_utils:
     needs: context
-    # Publish the blog-utils npm package on blog-utils-* tags only.
-    if: ${{ startsWith(github.ref, 'refs/tags/blog-utils-') && needs.context.outputs.is_fork == 'false' }}
+    # Publish the blog-utils npm package when a blog-utils-* release is
+    # published.
+    if: ${{ github.event_name == 'release' && startsWith(github.event.release.tag_name, 'blog-utils-') && needs.context.outputs.is_fork == 'false' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
