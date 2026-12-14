@@ -249,7 +249,8 @@ jobs:
 
           # The SSR locale catalogs are bundled into the server build; check
           # they made it in (an empty src/locale at build time drops them).
-          if ! docker exec "$cid" sh -c 'grep -q "\./it/amo\.js" dist/server/server.js && grep -q "\./de/amo\.js" dist/server/server.js'; then
+          # Read the prebuilt copy: dist/ is only linked once the CMD runs.
+          if ! docker exec "$cid" sh -c 'grep -q "\./it/amo\.js" dist-prebuilt/prod/server/server.js && grep -q "\./de/amo\.js" dist-prebuilt/prod/server/server.js'; then
             echo "SSR locale catalogs missing from image (mozilla/addons#16410)"
             docker logs "$cid" || true
             exit 1
