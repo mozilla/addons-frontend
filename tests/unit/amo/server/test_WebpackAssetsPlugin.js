@@ -54,7 +54,7 @@ describe(__filename, () => {
   it('writes the entrypoint JS and CSS files', () => {
     const compilation = runPlugin(
       createFakeCompilation({
-        entrypoints: { amo: ['amo-abc.css', 'amo-abc.js'] },
+        entrypoints: { amo: ['amo-abc.css', 'amo-abc.js', 'amo-abc.txt'] },
       }),
     );
 

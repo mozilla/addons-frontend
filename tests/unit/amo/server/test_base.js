@@ -20,7 +20,11 @@ import { configureStore } from '@reduxjs/toolkit';
 
 import { REGION_CODE_HEADER, createApiError } from 'amo/api';
 import { AMO_REQUEST_ID_HEADER } from 'amo/constants';
-import baseServer, { createAssetsLoader, createHistory } from 'amo/server/base';
+import baseServer, {
+  createAssetsLoader,
+  createHistory,
+  runServer,
+} from 'amo/server/base';
 import { createRootReducer, middleware } from 'amo/store';
 import apiReducer, { setRegionCode, setRequestId } from 'amo/reducers/api';
 import redirectToReducer, { sendServerRedirect } from 'amo/reducers/redirectTo';
@@ -792,6 +796,68 @@ describe(__filename, () => {
 
     it('throws when the assets file is missing outside development', () => {
       expect(() => _createAssetsLoader({ isDevelopment: false })).toThrow(
+        /ENOENT/,
+      );
+    });
+  });
+
+  describe('runServer', () => {
+    let tempDir;
+
+    const assetsFilePath = () => path.join(tempDir.name, 'webpack-assets.json');
+
+    const _runServer = ({ isDevelopment }) =>
+      runServer({
+        listen: false,
+        exitProcess: false,
+        config: getFakeConfig({ basePath: tempDir.name, isDevelopment }),
+      });
+
+    beforeEach(() => {
+      tempDir = tmp.dirSync({ unsafeCleanup: true });
+    });
+
+    afterEach(() => {
+      tempDir.removeCallback();
+    });
+
+    it('returns the app when the assets file exists', async () => {
+      fs.writeFileSync(assetsFilePath(), JSON.stringify(fakeAssets));
+
+      const app = await _runServer({ isDevelopment: false });
+
+      expect(typeof app.listen).toEqual('function');
+    });
+
+    it('starts straight away in development when the assets file exists', async () => {
+      fs.writeFileSync(assetsFilePath(), JSON.stringify(fakeAssets));
+
+      const app = await _runServer({ isDevelopment: true });
+
+      expect(typeof app.listen).toEqual('function');
+    });
+
+    it('waits for the assets file in development', async () => {
+      let started = false;
+      const serverPromise = _runServer({ isDevelopment: true }).then((app) => {
+        started = true;
+        return app;
+      });
+
+      await new Promise((resolve) => {
+        setTimeout(resolve, 100);
+      });
+      expect(started).toEqual(false);
+
+      fs.writeFileSync(assetsFilePath(), JSON.stringify(fakeAssets));
+      const app = await serverPromise;
+
+      expect(started).toEqual(true);
+      expect(typeof app.listen).toEqual('function');
+    });
+
+    it('rejects when the assets file is missing outside development', async () => {
+      await expect(_runServer({ isDevelopment: false })).rejects.toThrow(
         /ENOENT/,
       );
     });

@@ -556,7 +556,7 @@ export function runServer({
         const App = require('amo/components/App').default;
         const createStore = require('amo/store').default;
         /* eslint-enable global-require, import/no-dynamic-require */
-        let server = baseServer(App, createStore);
+        let server = baseServer(App, createStore, { config });
         if (listen === true) {
           if (useHttpsForDev) {
             if (host === 'example.com') {
