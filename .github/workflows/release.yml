@@ -1,0 +1,31 @@
+name: Release
+
+# This only covers the `addons-frontend-blog-utils` library. The website itself
+# is released by publishing a GitHub release with a date-based tag.
+on:
+  pull_request:
+    types: [closed]
+    branches: [master]
+
+permissions: {}
+
+jobs:
+  draft-release:
+    if: |
+      github.event.pull_request.merged == true &&
+      startsWith(github.event.pull_request.head.ref, 'releases/blog-utils-')
+    runs-on: ubuntu-latest
+    permissions:
+      # Required to create the draft release.
+      contents: write
+      # Required to comment the draft release on the pull request.
+      pull-requests: write
+
+    steps:
+      - uses: mozilla/addons/.github/actions/release@e0e5853c54afc892c998b0bea07d3bca881b7b6d # 1.4
+        with:
+          repo: ${{ github.repository }}
+          sha: ${{ github.event.pull_request.merge_commit_sha }}
+          pr: ${{ github.event.pull_request.number }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          tag_prefix: blog-utils-

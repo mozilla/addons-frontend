@@ -344,13 +344,18 @@ This library is exclusively designed to work with [addons-blog][].
 
 ### Release process
 
-In order to publish a new version of `addons-frontend-blog-utils`, a special tag has to be pushed to the main repository. The tag name must start with `blog-utils-` and usually contains the version number. This can be automated using the following command:
+A release starts with a pull request from a `releases/blog-utils-*` branch, with a single commit that bumps the version in `package.json` and `package-lock.json`, mentions it in its title and has the release notes as its description:
 
 ```
-npm version [major|minor|patch]
+version=$(npm version minor --no-git-tag-version) # or patch/major
+git switch -c "releases/blog-utils-$version"
+git add package.json package-lock.json
+git commit --edit --message ":arrow_up: release $version" --cleanup=scissors
+git push -u origin "releases/blog-utils-$version"
+gh pr create --fill
 ```
 
-Issuing this command from the `master` branch will update the version in the `package.json`, create a commit and create a tag. Push both this commit and the tag to the main repository.
+Once the PR has been reviewed and squash-merged (keeping the release notes in the merge commit description), a draft GitHub release is created. Publishing this draft creates the `blog-utils-$version` tag and CI publishes the package to npm. See the [release process](https://github.com/mozilla/addons/tree/main/.github/actions/release#release-process) for more information.
 
 **Note:** When a new `addons-frontend-blog-utils` release is merged in [addons-blog][], you should publish a new version of the WordPress theme. Please follow [these instructions in the addons-blog repository][addons-blog-wp-theme].
 
