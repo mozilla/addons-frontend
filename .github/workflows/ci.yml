@@ -247,9 +247,9 @@ jobs:
           cleanup() { docker stop "$cid" >/dev/null 2>&1 || true; }
           trap cleanup EXIT
 
-          # The server require()s src/locale/<locale>/amo.js at SSR time to
-          # translate pages; check they exist.
-          if ! docker exec "$cid" sh -c 'test -f src/locale/it/amo.js && test -f src/locale/de/amo.js'; then
+          # The SSR locale catalogs are bundled into the server build; check
+          # they made it in (an empty src/locale at build time drops them).
+          if ! docker exec "$cid" sh -c 'grep -q "\./it/amo\.js" dist/server/server.js && grep -q "\./de/amo\.js" dist/server/server.js'; then
             echo "SSR locale catalogs missing from image (mozilla/addons#16410)"
             docker logs "$cid" || true
             exit 1

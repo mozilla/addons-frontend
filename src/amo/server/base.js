@@ -14,7 +14,6 @@ import ReactDOM from 'react-dom/server';
 import NestedStatus from 'react-nested-status';
 import { END } from 'redux-saga';
 import cookiesMiddleware from 'universal-cookie-express';
-import WebpackIsomorphicTools from 'webpack-isomorphic-tools';
 
 import log from 'amo/logger';
 import { REGION_CODE_HEADER, createApiError } from 'amo/api';
@@ -45,15 +44,29 @@ import {
 } from 'amo/i18n/utils';
 import { fetchSiteStatus, loadedPageIsAnonymous } from 'amo/reducers/site';
 
-import WebpackIsomorphicToolsConfig from './webpack-isomorphic-tools-config';
-
 export const createHistory = ({ req }) => {
   return addQueryParamsToHistory({
     history: createMemoryHistory({ initialEntries: [req.url] }),
   });
 };
 
-export function getPageProps({ store, req, res, config }) {
+const getAssetsFilePath = (config) =>
+  path.join(config.get('basePath'), 'webpack-assets.json');
+
+export function createAssetsLoader({ config = defaultConfig } = {}) {
+  const readAssets = () =>
+    JSON.parse(fs.readFileSync(getAssetsFilePath(config)));
+
+  if (config.get('isDevelopment')) {
+    // The client bundle is rebuilt on change, so re-read on every request.
+    return readAssets;
+  }
+
+  const assets = readAssets();
+  return () => assets;
+}
+
+export function getPageProps({ store, req, res, config, getAssets }) {
   const isDeployed = config.get('isDeployed');
 
   // Get SRI for deployed services only.
@@ -91,7 +104,7 @@ export function getPageProps({ store, req, res, config }) {
   }
 
   return {
-    assets: webpackIsomorphicTools.assets(),
+    assets: getAssets(),
     htmlLang: lang,
     htmlDir: dir,
     includeSri: isDeployed,
@@ -116,6 +129,7 @@ function renderHTML({ props = {}, pageProps, store }) {
 
 function showErrorPage({
   _createHistory,
+  _getAssets,
   createStore,
   error = {},
   req,
@@ -124,7 +138,13 @@ function showErrorPage({
   config,
 }) {
   const { store } = createStore({ history: _createHistory({ req }) });
-  const pageProps = getPageProps({ store, req, res, config });
+  const pageProps = getPageProps({
+    store,
+    req,
+    res,
+    config,
+    getAssets: _getAssets,
+  });
 
   const componentDeclaredStatus = NestedStatus.rewind();
   let adjustedStatus = status || componentDeclaredStatus || 500;
@@ -163,6 +183,7 @@ function baseServer(
     _log = log,
     appSagas,
     config = defaultConfig,
+    _getAssets = createAssetsLoader({ config }),
   } = {},
 ) {
   const app = new Express();
@@ -220,8 +241,6 @@ function baseServer(
   // Return 200 for csp reports - this will need to be overridden when deployed.
   app.post('/__cspreport__', (req, res) => res.status(200).end('ok'));
 
-  const isDevelopment = config.get('isDevelopment');
-
   // Handle application and lang redirections.
   if (config.get('enablePrefixMiddleware')) {
     app.use(middleware.prefixMiddleware);
@@ -234,14 +253,6 @@ function baseServer(
 
   app.use(async (req, res, next) => {
     try {
-      if (isDevelopment) {
-        _log.info(oneLine`Clearing require cache for webpack isomorphic tools.
-        [Development Mode]`);
-
-        // clear require() cache if in development mode
-        webpackIsomorphicTools.refresh();
-      }
-
       const isAnonymousPage =
         config
           .get('anonymousPagePatterns')
@@ -318,7 +329,13 @@ function baseServer(
           store.dispatch(fetchSiteStatus());
         }
 
-        pageProps = getPageProps({ store, req, res, config });
+        pageProps = getPageProps({
+          store,
+          req,
+          res,
+          config,
+          getAssets: _getAssets,
+        });
 
         if (config.get('disableSSR') === true) {
           // This stops all running sagas.
@@ -477,6 +494,7 @@ function baseServer(
 
       return showErrorPage({
         _createHistory,
+        _getAssets,
         createStore,
         error,
         status: 500,
@@ -498,6 +516,19 @@ function baseServer(
   return app;
 }
 
+function waitForFile(filePath, interval = 500) {
+  return new Promise((resolve) => {
+    const check = () => {
+      if (fs.existsSync(filePath)) {
+        resolve();
+      } else {
+        setTimeout(check, interval);
+      }
+    };
+    check();
+  });
+}
+
 export function runServer({
   listen = true,
   exitProcess = true,
@@ -508,16 +539,18 @@ export function runServer({
 
   const useHttpsForDev = process.env.USE_HTTPS_FOR_DEV;
 
-  const isoMorphicServer = new WebpackIsomorphicTools(
-    WebpackIsomorphicToolsConfig,
-  );
+  // In development, webpack-dev-server may not have written the assets yet.
+  let assetsReady = Promise.resolve();
+  if (config.get('isDevelopment')) {
+    const assetsFilePath = getAssetsFilePath(config);
+    if (!fs.existsSync(assetsFilePath)) {
+      log.info(`Waiting for webpack-dev-server to write ${assetsFilePath}`);
+    }
+    assetsReady = waitForFile(assetsFilePath);
+  }
 
-  return isoMorphicServer
-    .server(config.get('basePath'))
+  return assetsReady
     .then(() => {
-      global.webpackIsomorphicTools = isoMorphicServer;
-      // Webpack Isomorphic tools is ready
-      // now fire up the actual server.
       return new Promise((resolve, reject) => {
         /* eslint-disable global-require, import/no-dynamic-require */
         const App = require('amo/components/App').default;

@@ -43,6 +43,7 @@
     "test-once": "bin/config-check.js && better-npm-run jest && npm run lint",
     "version-check": "bin/version-check.js",
     "webpack-dev-server": "npm run build-locales && better-npm-run webpack-dev-server",
+    "webpack-server": "better-npm-run webpack-server",
     "check-fonts": "./bin/regenerate_font.js src/fonts/woff2/Inter-roman.var.woff2 && ./bin/regenerate_font.js src/fonts/woff2/Inter-roman-subset-en_de_fr_ru_es_pt_pl_it.var.woff2 && git diff --quiet HEAD src/fonts/ || (echo '\n\n Did you manually alter font files that should be generated automatically ? See docs/fonts.md for details. This check found the following differences:\n\n' && git --no-pager diff src/fonts && exit 1)"
   },
   "betterScripts": {
@@ -97,14 +98,14 @@
       }
     },
     "start-dev": {
-      "command": "npm run clean && concurrently 'npm run webpack-dev-server' 'nodemon bin/server.js | pino-devtools --mode buffer --tee | pino-pretty'",
+      "command": "npm run clean && concurrently 'npm run webpack-dev-server' 'npm run webpack-server' 'nodemon --watch dist --watch config bin/server.js | pino-devtools --mode buffer --tee | pino-pretty'",
       "env": {
         "NODE_ENV": "development",
         "NODE_PATH": "./:./src"
       }
     },
     "start-dev-proxy": {
-      "command": "npm run clean && concurrently -c 'dim' 'npm run webpack-dev-server' 'nodemon bin/server.js | pino-devtools --mode buffer --tee | pino-pretty' 'node bin/proxy.js | pino-pretty'",
+      "command": "npm run clean && concurrently -c 'dim' 'npm run webpack-dev-server' 'npm run webpack-server' 'nodemon --watch dist --watch config bin/server.js | pino-devtools --mode buffer --tee | pino-pretty' 'node bin/proxy.js | pino-pretty'",
       "env": {
         "NODE_ENV": "development",
         "NODE_PATH": "./:./src"
@@ -145,6 +146,13 @@
     },
     "webpack-dev-server": {
       "command": "node bin/webpack-dev-server.js",
+      "env": {
+        "NODE_ENV": "development",
+        "NODE_PATH": "./:./src"
+      }
+    },
+    "webpack-server": {
+      "command": "webpack --watch --config webpack.server.config.js",
       "env": {
         "NODE_ENV": "development",
         "NODE_PATH": "./:./src"
@@ -232,8 +240,7 @@
     "universal-cookie-express": "8.1.2",
     "url": "0.11.4",
     "uuid": "11.1.1",
-    "web-vitals": "6.2.3",
-    "webpack-isomorphic-tools": "4.0.0"
+    "web-vitals": "6.2.3"
   },
   "devDependencies": {
     "@babel/cli": "^8.1.0",

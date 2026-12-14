@@ -3,16 +3,11 @@ import path from 'path';
 
 import config from 'config';
 import webpack from 'webpack';
-import WebpackIsomorphicToolsPlugin from 'webpack-isomorphic-tools/plugin';
 
 import { getPlugins, getRules } from './webpack-common';
 import webpackConfig from './webpack.prod.config.babel';
-import webpackIsomorphicToolsConfig from './src/amo/server/webpack-isomorphic-tools-config';
+import WebpackAssetsPlugin from './src/amo/server/WebpackAssetsPlugin';
 import { WEBPACK_ENTRYPOINT } from './src/amo/constants';
-
-const webpackIsomorphicToolsPlugin = new WebpackIsomorphicToolsPlugin(
-  webpackIsomorphicToolsConfig,
-);
 
 const babelConfig = require('./babel.config');
 
@@ -51,7 +46,8 @@ export default {
   plugins: [
     ...getPlugins(),
     new webpack.HotModuleReplacementPlugin(),
-    new webpack.IgnorePlugin({ resourceRegExp: /webpack-stats\.json$/ }),
-    webpackIsomorphicToolsPlugin.development(),
+    new WebpackAssetsPlugin({
+      saveAs: path.join(__dirname, 'webpack-assets.json'),
+    }),
   ],
 };

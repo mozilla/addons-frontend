@@ -4,20 +4,19 @@ import path from 'path';
 import config from 'config';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
 import { SubresourceIntegrityPlugin } from 'webpack-subresource-integrity';
-import WebpackIsomorphicToolsPlugin from 'webpack-isomorphic-tools/plugin';
 import TerserPlugin from 'terser-webpack-plugin';
 import CssMinimizerPlugin from 'css-minimizer-webpack-plugin';
 
 import SriDataPlugin from './src/amo/server/sriDataPlugin';
 import { getPlugins, getRules } from './webpack-common';
-import WebpackAssetsFontsPlugin from './src/amo/server/WebpackAssetsFontsPlugin';
-import webpackIsomorphicToolsConfig from './src/amo/server/webpack-isomorphic-tools-config';
+import WebpackAssetsPlugin from './src/amo/server/WebpackAssetsPlugin';
 import { WEBPACK_ENTRYPOINT } from './src/amo/constants';
 
 const DIST_DIR = path.join(__dirname, 'dist');
 const STATIC_DIR = path.join(DIST_DIR, 'static');
 
 export default {
+  name: 'client',
   bail: true,
   mode: 'production',
   devtool: 'source-map',
@@ -71,9 +70,8 @@ export default {
       filename: '[name]-[contenthash].css',
       chunkFilename: '[name]-[contenthash].css',
     }),
-    new WebpackIsomorphicToolsPlugin(webpackIsomorphicToolsConfig),
-    new WebpackAssetsFontsPlugin({
-      webpackAssetsFileName: 'webpack-assets.json',
+    new WebpackAssetsPlugin({
+      saveAs: path.join(__dirname, 'webpack-assets.json'),
     }),
     new SubresourceIntegrityPlugin({ hashFuncNames: ['sha512'] }),
     new SriDataPlugin({ saveAs: path.join(DIST_DIR, 'sri.json') }),

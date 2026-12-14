@@ -4,9 +4,10 @@
  * bin/build-prebuilt-assets.js at image build time) into the canonical
  * runtime locations the server reads:
  *
- *   <root>/webpack-assets.json   (webpack-isomorphic-tools, via basePath)
+ *   <root>/webpack-assets.json   (src/amo/server/base.js, via basePath)
  *   <root>/dist/sri.json         (src/amo/server/base.js)
  *   <root>/dist/static/          (src/amo/middleware/staticAssets.js)
+ *   <root>/dist/server/          (bin/server.js)
  *
  * This runs at container start not `npm run build`, so booting is
  * just the cost of a few symlinks rather than a 2-5 min webpack build.
@@ -39,6 +40,7 @@ const LINKS = [
   ['webpack-assets.json', 'webpack-assets.json'],
   ['sri.json', path.join('dist', 'sri.json')],
   ['static', path.join('dist', 'static')],
+  ['server', path.join('dist', 'server')],
 ];
 
 for (const [artifact, canonical] of LINKS) {

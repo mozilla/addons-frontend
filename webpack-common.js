@@ -61,9 +61,10 @@ export function getStyleRules({
   return styleRules;
 }
 
-function getAssetRules() {
+export function getAssetRules({ emitFile = true } = {}) {
   // Common options for URL loaders (i.e. derivatives of file-loader).
   const urlLoaderOptions = {
+    emitFile,
     encoding: 'base64',
     // This has been added in url-loader 2.2.0 and file-loader 5.0.0. The
     // default value (`true`) is a breaking change, so we have to set it to
@@ -114,8 +115,8 @@ export function getPlugins({ withBrowserWindow = true } = {}) {
       CLIENT_CONFIG: JSON.stringify(clientConfig),
       'process.env.NODE_ENV': JSON.stringify('production'),
     }),
-    // Since the NodeJS code does not run from a webpack bundle, here are a few
-    // replacements that affect only the client side bundle.
+    // The server bundle (webpack.server.config.babel.js) doesn't use these
+    // plugins, so the replacements below only affect browser bundles.
     //
     // This replaces the config with a new module that has sensitive,
     // server-only keys removed.

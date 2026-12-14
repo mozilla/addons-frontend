@@ -2,6 +2,9 @@
  * @jest-environment node
  */
 /* eslint-disable react/no-multi-comp, max-classes-per-file */
+import fs from 'fs';
+import path from 'path';
+
 import { all, fork } from 'redux-saga/effects';
 import * as React from 'react';
 import { Helmet } from 'react-helmet';
@@ -10,13 +13,14 @@ import { createReduxHistoryContext } from 'redux-first-history';
 import createSagaMiddleware from 'redux-saga';
 import NestedStatus from 'react-nested-status';
 import supertest from 'supertest';
+import tmp from 'tmp';
 import defaultConfig from 'config';
 import * as cheerio from 'cheerio';
 import { configureStore } from '@reduxjs/toolkit';
 
 import { REGION_CODE_HEADER, createApiError } from 'amo/api';
 import { AMO_REQUEST_ID_HEADER } from 'amo/constants';
-import baseServer, { createHistory } from 'amo/server/base';
+import baseServer, { createAssetsLoader, createHistory } from 'amo/server/base';
 import { createRootReducer, middleware } from 'amo/store';
 import apiReducer, { setRegionCode, setRequestId } from 'amo/reducers/api';
 import redirectToReducer, { sendServerRedirect } from 'amo/reducers/redirectTo';
@@ -101,9 +105,6 @@ export class ServerTestHelper {
     // See: https://github.com/gaearon/react-side-effect/releases/tag/v1.0.0
     // (`react-side-effect` is a dependency of `react-nested-status`).
     NestedStatus.canUseDOM = false;
-    global.webpackIsomorphicTools = {
-      assets: () => fakeAssets,
-    };
     // We don't want the `document` object on the server.
     delete global.document;
   }
@@ -112,7 +113,6 @@ export class ServerTestHelper {
     Helmet.canUseDOM = this.helmetCanUseDOM;
     NestedStatus.canUseDOM = this.nestedStatusCanUseDOM;
     global.document = this.document;
-    delete global.webpackIsomorphicTools;
   }
 
   testClient({
@@ -136,6 +136,7 @@ export class ServerTestHelper {
     function* fakeSaga() {}
 
     const app = baseServer(App, _createStoreAndSagas, {
+      _getAssets: () => fakeAssets,
       appSagas: appSagas || fakeSaga,
       config,
       ...baseServerParams,
@@ -747,6 +748,52 @@ describe(__filename, () => {
       const history = createHistory({ req: request });
 
       expect(history).toHaveProperty('location.query');
+    });
+  });
+
+  describe('createAssetsLoader', () => {
+    let tempDir;
+
+    const writeAssets = (assets) => {
+      fs.writeFileSync(
+        path.join(tempDir.name, 'webpack-assets.json'),
+        JSON.stringify(assets),
+      );
+    };
+
+    const _createAssetsLoader = ({ isDevelopment }) =>
+      createAssetsLoader({
+        config: getFakeConfig({ basePath: tempDir.name, isDevelopment }),
+      });
+
+    beforeEach(() => {
+      tempDir = tmp.dirSync({ unsafeCleanup: true });
+    });
+
+    afterEach(() => {
+      tempDir.removeCallback();
+    });
+
+    it('reads the assets once when not in development', () => {
+      writeAssets(fakeAssets);
+      const getAssets = _createAssetsLoader({ isDevelopment: false });
+      writeAssets({ changed: true });
+
+      expect(getAssets()).toEqual(fakeAssets);
+    });
+
+    it('re-reads the assets on every call in development', () => {
+      writeAssets(fakeAssets);
+      const getAssets = _createAssetsLoader({ isDevelopment: true });
+      writeAssets({ changed: true });
+
+      expect(getAssets()).toEqual({ changed: true });
+    });
+
+    it('throws when the assets file is missing outside development', () => {
+      expect(() => _createAssetsLoader({ isDevelopment: false })).toThrow(
+        /ENOENT/,
+      );
     });
   });
 

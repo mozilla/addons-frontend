@@ -23,12 +23,14 @@ const fs = require('fs-extra');
 const ROOT = path.resolve(__dirname, '..');
 const OUT_ROOT = path.join(ROOT, 'dist-prebuilt');
 
-// The three runtime asset artifacts a build produces, relative to the repo
-// root. These are the only outputs that differ per environment.
+// The runtime artifacts a build produces, relative to the repo root. These are
+// the only outputs that differ per environment (the server bundle bakes in the
+// static asset URLs).
 const ARTIFACTS = [
   { from: 'webpack-assets.json', to: 'webpack-assets.json' },
   { from: path.join('dist', 'sri.json'), to: 'sri.json' },
   { from: path.join('dist', 'static'), to: 'static' },
+  { from: path.join('dist', 'server'), to: 'server' },
 ];
 
 const envs = (process.env.PREBUILD_ENVS || 'dev,stage,prod')
