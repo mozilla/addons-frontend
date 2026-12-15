@@ -3,7 +3,7 @@ name: CI
 on:
   push:
     branches:
-      - master
+      - main
   pull_request:
   workflow_dispatch:
   release:
@@ -163,7 +163,7 @@ jobs:
 
   build_docker:
     needs: context
-    # Build the production image to verify every PR. On a release (master push or
+    # Build the production image to verify every PR. On a release (main push or
     # release publish) also load + smoke-test it, so it gates the push jobs.
     # blog-utils releases (blog-utils-* tags) never build an image.
     if: ${{ !(github.event_name == 'release' && startsWith(github.event.release.tag_name, 'blog-utils-')) }}
@@ -200,7 +200,7 @@ jobs:
 
           if [[ "$is_fork" == 'false' ]]; then
             if [[ "$is_release_master" == 'true' ]]; then
-              # Push to master -> tag the image as latest.
+              # Push to main -> tag the image as latest.
               version="latest"
               is_release="true"
             elif [[ "$is_release_tag" == 'true' ]]; then
@@ -270,7 +270,7 @@ jobs:
 
   push_dockerhub:
     needs: [context, build_docker]
-    # Push the release image (:latest on master, :<tag> on a version tag) to
+    # Push the release image (:latest on main, :<tag> on a version tag) to
     # Docker Hub. Skipped on PRs and forks (is_release is only true off a fork).
     if: ${{ needs.build_docker.outputs.is_release == 'true' }}
     runs-on: ubuntu-latest

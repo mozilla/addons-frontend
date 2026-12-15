@@ -19,9 +19,9 @@ Thank you for contributing!
 If you come across a potential `good first bug` for contributors, please tag it with `maybe good first bug`. The community team [triages] these every other week to ensure they have mentors assigned, onboarding information, and basic steps to get started. This gives new contributors a better experience when they pick a “good first bug” to work on.
 
 [mozilla/addons]: https://github.com/mozilla/addons/issues/new
-[license]: https://github.com/mozilla/addons-frontend/blob/master/LICENSE
+[license]: https://github.com/mozilla/addons-frontend/blob/main/LICENSE
 [dev-addons mailing list]: https://mail.mozilla.org/listinfo/dev-addons
-[readme]: https://github.com/mozilla/addons-frontend/blob/master/README.md
+[readme]: https://github.com/mozilla/addons-frontend/blob/main/README.md
 [these steps]: https://wiki.mozilla.org/Add-ons/Contribute/Code
 [triages]: https://wiki.mozilla.org/Add-ons/Contribute/Goodfirstbugs_triage
-[prettier]: https://github.com/mozilla/addons-frontend/blob/master/README.md#Prettier
+[prettier]: https://github.com/mozilla/addons-frontend/blob/main/README.md#Prettier

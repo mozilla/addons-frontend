@@ -30,7 +30,7 @@
     "lint": "npm run eslint && npm run stylelint",
     "prettier": "prettier --write '**'",
     "prettier-ci": "prettier --list-different '**' || (echo '\n\nThis failure means you did not run `npm run prettier-dev` before committing\n\n' && exit 1)",
-    "prettier-dev": "pretty-quick --branch master",
+    "prettier-dev": "pretty-quick --branch main",
     "start": "npm run version-check && better-npm-run --silent node bin/server.js | node bin/pino-mozlog.js",
     "start:prebuilt": "node bin/select-prebuilt-assets.js && npm start",
     "start-func-test-server": "better-npm-run node bin/start-func-test-server.js",

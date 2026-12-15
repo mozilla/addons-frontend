@@ -1,6 +1,6 @@
 # Addons-frontend 🔥
 
-[![Code of Conduct](https://img.shields.io/badge/%E2%9D%A4-code%20of%20conduct-blue.svg)](https://github.com/mozilla/addons-frontend/blob/master/.github/CODE_OF_CONDUCT.md) [![CI](https://github.com/mozilla/addons-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/mozilla/addons-frontend/actions/workflows/ci.yml) [![codecov](https://codecov.io/gh/mozilla/addons-frontend/branch/master/graph/badge.svg)](https://codecov.io/gh/mozilla/addons-frontend) [![Documentation](https://readthedocs.org/projects/addons-frontend/badge/?version=latest)](http://addons-frontend.readthedocs.io/en/latest/)
+[![Code of Conduct](https://img.shields.io/badge/%E2%9D%A4-code%20of%20conduct-blue.svg)](https://github.com/mozilla/addons-frontend/blob/main/.github/CODE_OF_CONDUCT.md) [![CI](https://github.com/mozilla/addons-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/mozilla/addons-frontend/actions/workflows/ci.yml) [![codecov](https://codecov.io/gh/mozilla/addons-frontend/branch/main/graph/badge.svg)](https://codecov.io/gh/mozilla/addons-frontend) [![Documentation](https://readthedocs.org/projects/addons-frontend/badge/?version=latest)](http://addons-frontend.readthedocs.io/en/latest/)
 
 Front-end infrastructure and code to complement [mozilla/addons-server](https://github.com/mozilla/addons-server).
 
@@ -52,7 +52,7 @@ Here are some commands you can run:
 | npm run stylelint | Lint the SCSS |
 | npm run lint | Run all the JS + SCSS linters |
 | npm run prettier | Run [Prettier][] to automatically format the entire codebase |
-| npm run prettier-dev | Run [Pretty-Quick][] to automatically compare and format modified source files against the master branch |
+| npm run prettier-dev | Run [Pretty-Quick][] to automatically compare and format modified source files against the main branch |
 | npm run prettier-ci | Run [Prettier][] and fail if some code has been changed without being formatted |
 | npm run version-check | Check you have the required dependencies |
 | npm test | Run all tests (Enters [jest][] in `--watch` mode) |
@@ -125,7 +125,7 @@ To only check for Flow issues during development while you edit files, run:
 If you are new to working with Flow, here are some tips:
 
 - Check out the [getting started](https://flow.org/en/docs/getting-started/) guide.
-- Read through the [web-ext guide](https://github.com/mozilla/web-ext/blob/master/CONTRIBUTING.md#check-for-flow-errors) for hints on how to solve common Flow errors.
+- Read through the [web-ext guide](https://github.com/mozilla/web-ext/blob/main/CONTRIBUTING.md#check-for-flow-errors) for hints on how to solve common Flow errors.
 
 To add flow coverage to a source file, put a `/* @flow */` comment at the top. The more source files you can opt into Flow, the better.
 
@@ -147,7 +147,7 @@ function getAllAddons({ categoryId }: GetAllAddonsParams = {}) {
 }
 ```
 
-- Use [Exact object types](https://flowtype.org/en/docs/types/objects/#toc-exact-object-types) via the pipe syntax (`{| key: ... |}`) when possible. Sometimes the spread operator triggers an error like 'Inexact type is incompatible with exact type' but that's a [bug](https://github.com/facebook/flow/issues/2405). You can use the `Exact<T>` workaround from [`src/amo/types/util`](https://github.com/mozilla/addons-frontend/blob/master/src/amo/types/util.js) if you have to. This is meant as a working replacement for [\$Exact<T>](https://flow.org/en/docs/types/utilities/#toc-exact).
+- Use [Exact object types](https://flowtype.org/en/docs/types/objects/#toc-exact-object-types) via the pipe syntax (`{| key: ... |}`) when possible. Sometimes the spread operator triggers an error like 'Inexact type is incompatible with exact type' but that's a [bug](https://github.com/facebook/flow/issues/2405). You can use the `Exact<T>` workaround from [`src/amo/types/util`](https://github.com/mozilla/addons-frontend/blob/main/src/amo/types/util.js) if you have to. This is meant as a working replacement for [\$Exact<T>](https://flow.org/en/docs/types/utilities/#toc-exact).
 - Add a type hint for components wrapped in HOCs (higher order components) so that Flow can validate calls to the component. We need to add a hint because we don't yet have decent type coverage for all the HOCs we rely on. Here is an example:
 
 ```js
