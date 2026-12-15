@@ -285,7 +285,7 @@ module.exports = {
   ],
 
   // This needs to be kept in sync with addons-server's SUPPORTED_NONLOCALES
-  // settings value: https://github.com/mozilla/addons-server/blob/master/src/olympia/lib/settings_base.py
+  // settings value: https://github.com/mozilla/addons-server/blob/main/src/olympia/lib/settings_base.py
   // These are URLs that are ignored by our prefix middleware that will add
   // a locale (e.g. `en-US`) to any URL that doesn't have a valid locale.
   // These are all URLs that should not get a locale prepended to the URL,
@@ -312,7 +312,7 @@ module.exports = {
   ],
 
   // This needs to be kept in sync with addons-server's SUPPORTED_NONAPPS
-  // settings value: https://github.com/mozilla/addons-server/blob/master/src/olympia/lib/settings_base.py
+  // settings value: https://github.com/mozilla/addons-server/blob/main/src/olympia/lib/settings_base.py
   // These are URLs that are ignored by our prefix middleware that will add
   // a clientApp (e.g. `android`) to any URL that doesn't have a valid
   // clientApp. These are all URLs that don't require a clientApp in them
@@ -358,7 +358,7 @@ module.exports = {
   // list that don't include those URL pieces, if needed.
   validTrailingSlashUrlExceptions: [
     // User URLs, found in:
-    // https://github.com/mozilla/addons-server/blob/master/src/olympia/users/urls.py#L20
+    // https://github.com/mozilla/addons-server/blob/main/src/olympia/users/urls.py#L20
     '/$lang/$clientApp/user/abuse',
     '/$lang/$clientApp/user/rmlocale',
     '/$lang/$clientApp/users/ajax',
