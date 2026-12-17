@@ -24,7 +24,6 @@ process.setSourceMapsEnabled(true);
 const serverBundle = path.join(__dirname, '..', 'dist', 'server', 'server.js');
 
 if (!fs.existsSync(serverBundle)) {
-  // Expected on a fresh dev start: nodemon restarts once webpack emits it.
   // eslint-disable-next-line no-console
   console.error(
     `Server bundle not built yet (${serverBundle}); waiting for webpack-server.`,

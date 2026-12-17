@@ -1,8 +1,6 @@
 import fs from 'fs';
 
-// Writes the client entrypoint files and .woff2 fonts to the JSON file the
-// server renders its <script>, <link> and font preload tags from. See
-// `createAssetsLoader()` in src/amo/server/base.js.
+// Consumed by `createAssetsLoader()` in src/amo/server/base.js.
 export default class WebpackAssetsPlugin {
   constructor({ saveAs } = {}) {
     if (!saveAs) {

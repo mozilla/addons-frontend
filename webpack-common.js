@@ -115,9 +115,6 @@ export function getPlugins({ withBrowserWindow = true } = {}) {
       CLIENT_CONFIG: JSON.stringify(clientConfig),
       'process.env.NODE_ENV': JSON.stringify('production'),
     }),
-    // The server bundle (webpack.server.config.babel.js) doesn't use these
-    // plugins, so the replacements below only affect browser bundles.
-    //
     // This replaces the config with a new module that has sensitive,
     // server-only keys removed.
     new webpack.NormalModuleReplacementPlugin(
