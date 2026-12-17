@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+const fs = require('fs');
 const path = require('path');
 
 // The server code is prebundled, but node-config still loads config/*.js at
@@ -20,4 +21,15 @@ process.setSourceMapsEnabled(true);
 
 // Built by webpack.server.config.babel.js (`npm run build`, or
 // `npm run webpack-server` in development).
-require('../dist/server/server').runServer();
+const serverBundle = path.join(__dirname, '..', 'dist', 'server', 'server.js');
+
+if (!fs.existsSync(serverBundle)) {
+  // Expected on a fresh dev start: nodemon restarts once webpack emits it.
+  // eslint-disable-next-line no-console
+  console.error(
+    `Server bundle not built yet (${serverBundle}); waiting for webpack-server.`,
+  );
+  process.exit(1);
+}
+
+require(serverBundle).runServer();
