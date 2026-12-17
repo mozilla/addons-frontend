@@ -35,7 +35,6 @@ module.exports = [
         ...globals.es2021,
         CLIENT_CONFIG: 'readonly',
         document: 'readonly',
-        webpackIsomorphicTools: 'readonly',
         ga: 'readonly',
         // https://flow.org/en/docs/types/utilities/#toc-objmap
         $ObjMap: 'readonly',

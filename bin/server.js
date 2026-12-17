@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 
+const fs = require('fs');
+const path = require('path');
+
+// The server code is prebundled, but node-config still loads config/*.js at
+// runtime and those files need transpiling.
 require('@babel/register').default({
-  plugins: ['dynamic-import-node'],
+  only: [path.join(__dirname, '..', 'config')],
 });
 
 if (process.env.NODE_ENV === 'development') {
@@ -12,4 +17,18 @@ if (process.env.NODE_ENV === 'development') {
   }
 }
 
-require('amo/server/base').runServer();
+process.setSourceMapsEnabled(true);
+
+// Built by webpack.server.config.babel.js (`npm run build`, or
+// `npm run webpack-server` in development).
+const serverBundle = path.join(__dirname, '..', 'dist', 'server', 'server.js');
+
+if (!fs.existsSync(serverBundle)) {
+  // eslint-disable-next-line no-console
+  console.error(
+    `Server bundle not built yet (${serverBundle}); waiting for webpack-server.`,
+  );
+  process.exit(1);
+}
+
+require(serverBundle).runServer();

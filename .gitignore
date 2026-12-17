@@ -40,8 +40,6 @@ node_modules
 dist/*
 dist-prebuilt
 
-# webpack-isomorphic-tools
-webpack-stats.json
 webpack-assets.json
 sri.json
 
