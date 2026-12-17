@@ -1,7 +1,7 @@
 #
 # Build
 #
-FROM node:24.24.0-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS builder
+FROM node:26.15.0-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS builder
 
 WORKDIR /srv/node
 COPY package.json package-lock.json /srv/node/
@@ -16,7 +16,7 @@ RUN PREBUILD_ENVS="${PREBUILD_ENVS}" npm run build:prebuilt
 #
 # Install
 #
-FROM node:24.24.0-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+FROM node:26.15.0-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818
 
 ARG app_uid=9500
 ARG app_dir=/app
