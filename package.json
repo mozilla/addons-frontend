@@ -301,7 +301,7 @@
     "pretty-quick": "4.2.2",
     "redux-saga-tester": "^1.0.372",
     "rimraf": "^6.1.4",
-    "sass-embedded": "^1.109.0",
+    "sass-embedded": "^2.1.0",
     "sass-loader": "^17.1.0",
     "semver": "^7.8.6",
     "shelljs": "^0.10.0",
@@ -332,7 +332,7 @@
     }
   },
   "optionalDependencies": {
-    "sass-embedded-linux-x64": "^1.104.1"
+    "sass-embedded-linux-x64": "^2.1.0"
   },
   "bundlewatch": [
     {
